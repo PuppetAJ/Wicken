@@ -18,7 +18,7 @@
     "url": "https://github.com/PuppetAJ/Wicken/issues"
   },
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev -H localhost",
     "build": "next build",
     "start": "next start",
     "lint": "oxlint",
