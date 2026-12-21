@@ -111,3 +111,31 @@ describe('authentication', () => {
     assert.equal(rows[0].role, 'customer')
   })
 })
+
+function signInFrom(clientHeaders: Record<string, string>) {
+  return auth.handler(
+    new Request(new URL('/api/auth/sign-in/email', authOptions.baseURL), {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', ...clientHeaders },
+      body: JSON.stringify({ email: shopper.email, password: 'wrong-password-x' }),
+    }),
+  )
+}
+
+describe('sign-in rate limiting', () => {
+  it('gives each client IP its own budget', async () => {
+    for (let attempt = 0; attempt < 5; attempt++) await signInFrom({ 'x-real-ip': '203.0.113.1' })
+
+    assert.equal((await signInFrom({ 'x-real-ip': '203.0.113.1' })).status, 429)
+    assert.notEqual((await signInFrom({ 'x-real-ip': '203.0.113.2' })).status, 429)
+  })
+
+  it('ignores a forwarded-for value the client chose', async () => {
+    for (let attempt = 0; attempt < 5; attempt++) {
+      await signInFrom({ 'x-real-ip': '203.0.113.1', 'x-forwarded-for': `198.51.100.${attempt}` })
+    }
+
+    const forged = await signInFrom({ 'x-real-ip': '203.0.113.1', 'x-forwarded-for': '198.51.100.99' })
+    assert.equal(forged.status, 429)
+  })
+})
