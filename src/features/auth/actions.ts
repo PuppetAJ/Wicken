@@ -20,7 +20,7 @@ function messageFor(error: unknown, fallback: string): string {
 }
 
 export async function signIn(_previous: AuthState, formData: FormData): Promise<AuthState> {
-  if (!(await limitAttempts('sign-in'))) return { error: throttled }
+  if (!(await limitAttempts(await headers(), 'sign-in'))) return { error: throttled }
 
   const parsed = credentials.safeParse({ email: formData.get('email'), password: formData.get('password') })
   if (!parsed.success) return { error: 'Enter an email address and a password of at least 10 characters.' }
@@ -35,7 +35,7 @@ export async function signIn(_previous: AuthState, formData: FormData): Promise<
 }
 
 export async function register(_previous: AuthState, formData: FormData): Promise<AuthState> {
-  if (!(await limitAttempts('register'))) return { error: throttled }
+  if (!(await limitAttempts(await headers(), 'register'))) return { error: throttled }
 
   const parsed = registration.safeParse({
     name: formData.get('name'),
@@ -68,7 +68,7 @@ export async function signInWithGoogle(_previous: AuthState, formData: FormData)
 }
 
 export async function signInAsDemo(_previous: AuthState, formData: FormData): Promise<AuthState> {
-  if (!(await limitAttempts('demo', 15))) return { error: throttled }
+  if (!(await limitAttempts(await headers(), 'demo', 15))) return { error: throttled }
 
   const account = formData.get('role') === 'admin' ? demoAccounts.admin : demoAccounts.customer
 

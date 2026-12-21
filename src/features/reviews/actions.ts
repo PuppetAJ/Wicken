@@ -1,6 +1,7 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
+import { headers } from 'next/headers'
 import { getSession } from '@/lib/auth/session'
 import { saveReview, voteOnReview } from '@/lib/db/queries/reviews'
 import { limitAttempts, throttled } from '@/lib/rate-limit'
@@ -20,7 +21,7 @@ export async function submitReview(_previous: ReviewState, formData: FormData): 
   })
   if (!parsed.success) return { error: 'Choose a rating and write a few words.' }
 
-  if (!(await limitAttempts('review', 10))) return { error: throttled }
+  if (!(await limitAttempts(await headers(), 'review', 10))) return { error: throttled }
 
   await saveReview(session.user.id, parsed.data.productId, parsed.data.rating, parsed.data.body)
   revalidatePath(`/products/${formData.get('slug')}`)

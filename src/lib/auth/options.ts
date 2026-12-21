@@ -67,6 +67,11 @@ export const authOptions = {
     fields: { expiresAt: 'expires_at', createdAt: 'created_at', updatedAt: 'updated_at' },
   },
 
+  advanced: {
+    // Railway's edge sets X-Real-IP and replaces any copy the client sends.
+    ipAddress: { ipAddressHeaders: ['x-real-ip'] },
+  },
+
   rateLimit: {
     // Better Auth only rate limits in production by default; on here so the tests can exercise it.
     enabled: true,
